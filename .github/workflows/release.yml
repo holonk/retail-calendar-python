@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/toolio-retail-calendar/${{ github.ref_name }}
+      url: https://pypi.org/project/toolio-retail-calendar/
     permissions:
       id-token: write
     steps:
@@ -55,7 +55,8 @@ jobs:
           name: dist
           path: dist/
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
-      - run: uv publish --trusted-publishing always dist/*
+      # --check-url skips files already on PyPI, so a re-run after a partial upload finishes it instead of failing.
+      - run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/ dist/*
 
   github-release:
     # After PyPI, so a GitHub Release always points at a version that is installable from PyPI.
