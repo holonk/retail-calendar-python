@@ -1,6 +1,6 @@
 [project]
-name = "retail-calendar"
-version = "1.0.0"
+name = "toolio-retail-calendar"
+version = "1.0.1"
 description = "A configurable retail (4-5-4, 4-4-5, 5-4-4) calendar. Python port of the retail-calendar npm package."
 readme = "README.md"
 license = "MIT"
@@ -21,6 +21,12 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/holonk/retail-calendar-python"
+Source = "https://github.com/holonk/retail-calendar-python"
+Issues = "https://github.com/holonk/retail-calendar-python/issues"
+Releases = "https://github.com/holonk/retail-calendar-python/releases"
 
 [dependency-groups]
 dev = [
