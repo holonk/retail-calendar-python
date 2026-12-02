@@ -1,7 +1,7 @@
 name: Release
 
-# Pushing a v* tag runs CI, then publishes a GitHub Release with the wheel and sdist attached.
-# Projects install the wheel from the release URL, pinned by its SHA-256 (see README).
+# Pushing a v* tag runs CI, builds the wheel and sdist once, publishes them to PyPI, then publishes a GitHub Release
+# with the same files attached.
 on:
   push:
     tags: ["v*"]
@@ -13,11 +13,9 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
-  release:
+  build:
     needs: ci
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -35,18 +33,52 @@ jobs:
             exit 1
           fi
       - run: uv build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  pypi:
+    # Trusted Publishing: PyPI accepts this job's OIDC token, so the repo holds no PyPI credentials.
+    # The publisher is configured on pypi.org for this repo, this workflow file and the "pypi" environment.
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/toolio-retail-calendar/${{ github.ref_name }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - run: uv publish --trusted-publishing always dist/*
+
+  github-release:
+    # After PyPI, so a GitHub Release always points at a version that is installable from PyPI.
+    needs: [build, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          wheel="$(cd dist && ls *.whl)"
-          sha256="$(sha256sum "dist/$wheel" | cut -d' ' -f1)"
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$wheel"
+          version="${GITHUB_REF_NAME#v}"
           cat > notes.md <<NOTES
-          Install with this line in requirements.txt:
+          Install from PyPI:
 
           \`\`\`
-          retail-calendar @ $url#sha256=$sha256
+          pip install toolio-retail-calendar==$version
           \`\`\`
           NOTES
           # With assets, gh uploads them to a draft and publishes it only once they're all uploaded.

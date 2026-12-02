@@ -36,18 +36,12 @@ shared between the two as it is.
 
 ## Installation
 
-Each release on GitHub has the wheel attached. Its release notes give the line to put in `requirements.txt`, with the
-wheel's SHA-256 so pip rejects any other file:
-
-```text
-retail-calendar @ https://github.com/holonk/retail-calendar-python/releases/download/v1.0.0/retail_calendar-1.0.0-py3-none-any.whl#sha256=...
-```
-
-This needs no git and no build step. To install a release directly:
-
 ```shell
-pip install https://github.com/holonk/retail-calendar-python/releases/download/v1.0.0/retail_calendar-1.0.0-py3-none-any.whl
+pip install toolio-retail-calendar
 ```
+
+The distribution is named `toolio-retail-calendar` on PyPI; the import name is `retail_calendar`. Each release is
+also on GitHub, with the same wheel and sdist attached.
 
 ## Usage
 
@@ -248,6 +242,8 @@ they are fixed here.
    git tag v1.0.1 && git push origin v1.0.1
    ```
 
-The release workflow runs CI, checks that the tag matches the version, builds the wheel and sdist and publishes them as
-a GitHub Release. Its notes give the `requirements.txt` line with the wheel's SHA-256. A published version is never
-rebuilt or replaced, since projects pin its hash.
+The release workflow runs CI, checks that the tag is on `master` and matches the version, builds the wheel and sdist,
+publishes them to [PyPI](https://pypi.org/project/toolio-retail-calendar/) and then publishes a GitHub Release with
+the same files. It uses PyPI Trusted Publishing, so the repo holds no PyPI token: PyPI trusts the `release.yml`
+workflow of this repo running in the `pypi` environment. A version can be uploaded to PyPI only once, even if it is
+later deleted, so a broken release is fixed with a new version.
